@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:productcart/core/config/colors.dart';
 import 'package:productcart/core/constants/widgets/scaffold_messenger_widget.dart';
-import 'package:productcart/features/task_1_products/presentation/cart_screen.dart';
 import 'package:productcart/features/task_1_products/presentation/product_screen.dart';
 import 'package:productcart/features/task_2_infinite_scroll/presentation/infinite_scroll_screen.dart';
 import 'package:productcart/features/task_3_debounced_search/presentation/product_search_screen.dart';
@@ -38,75 +37,75 @@ class InitialScreen extends StatelessWidget {
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1120),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Welcome back',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    displayName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            IconButton(
-                              tooltip:
-                                  'Cart (${productProvider.cartItemCount} items)',
-                              onPressed: () =>
-                                  _open(context, const CartScreen()),
-                              style: IconButton.styleFrom(
-                                backgroundColor:
-                                    colorScheme.surfaceContainerHighest,
-                              ),
-                              icon: Badge(
-                                isLabelVisible:
-                                    productProvider.cartItemCount > 0,
-                                label: Text('${productProvider.cartItemCount}'),
-                                child: const Icon(Icons.shopping_cart_outlined),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            CircleAvatar(
-                              radius: 22,
-                              backgroundColor: colorScheme.primaryContainer,
-                              child: Text(
-                                _initials(displayName),
-                                style: TextStyle(
-                                  color: colorScheme.onPrimaryContainer,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                // SliverPadding(
+                //   padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                //   sliver: SliverToBoxAdapter(
+                //     child: Center(
+                //       child: ConstrainedBox(
+                //         constraints: const BoxConstraints(maxWidth: 1120),
+                //         child: Row(
+                //           children: [
+                //             // Expanded(
+                //             //   child: Column(
+                //             //     crossAxisAlignment: CrossAxisAlignment.start,
+                //             //     children: [
+                //             //       Text(
+                //             //         'Welcome back',
+                //             //         style: Theme.of(context)
+                //             //             .textTheme
+                //             //             .bodyMedium
+                //             //             ?.copyWith(
+                //             //               color: colorScheme.onSurfaceVariant,
+                //             //             ),
+                //             //       ),
+                //             //       const SizedBox(height: 2),
+                //             //       Text(
+                //             //         displayName,
+                //             //         maxLines: 1,
+                //             //         overflow: TextOverflow.ellipsis,
+                //             //         style: Theme.of(context)
+                //             //             .textTheme
+                //             //             .headlineSmall
+                //             //             ?.copyWith(fontWeight: FontWeight.w800),
+                //             //       ),
+                //             //     ],
+                //             //   ),
+                //             // ),
+                //             const SizedBox(width: 12),
+                //             IconButton(
+                //               tooltip:
+                //                   'Cart (${productProvider.cartItemCount} items)',
+                //               onPressed: () =>
+                //                   _open(context, const CartScreen()),
+                //               style: IconButton.styleFrom(
+                //                 backgroundColor:
+                //                     colorScheme.surfaceContainerHighest,
+                //               ),
+                //               icon: Badge(
+                //                 isLabelVisible:
+                //                     productProvider.cartItemCount > 0,
+                //                 label: Text('${productProvider.cartItemCount}'),
+                //                 child: const Icon(Icons.shopping_cart_outlined),
+                //               ),
+                //             ),
+                //             const SizedBox(width: 8),
+                //             CircleAvatar(
+                //               radius: 22,
+                //               backgroundColor: colorScheme.primaryContainer,
+                //               child: Text(
+                //                 _initials(displayName),
+                //                 style: TextStyle(
+                //                   color: colorScheme.onPrimaryContainer,
+                //                   fontWeight: FontWeight.w800,
+                //                 ),
+                //               ),
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   sliver: SliverToBoxAdapter(

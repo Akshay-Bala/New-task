@@ -94,12 +94,12 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _buildUserPicker(provider),
-                          if (_selectedDemoUser != null) ...[
-                            const SizedBox(height: 12),
-                            _DemoCredentialsReference(user: _selectedDemoUser!),
-                          ],
-                          if (provider.loginUsers.isNotEmpty)
+                          // _buildUserPicker(provider),
+                          // if (_selectedDemoUser != null) ...[
+                          //   const SizedBox(height: 12),
+                          //   _DemoCredentialsReference(user: _selectedDemoUser!),
+                          // ],
+                          // if (provider.loginUsers.isNotEmpty)
                             const SizedBox(height: 16),
                           TextFormField(
                             controller: _usernameController,
