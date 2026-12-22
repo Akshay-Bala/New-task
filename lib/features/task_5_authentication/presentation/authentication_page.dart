@@ -39,117 +39,166 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AuthProvider>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(title: const Text('Sign in')),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Form(
-              key: _formKey,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.lock_outline, size: 56),
-                  const SizedBox(height: 12),
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Icon(
+                      Icons.lock_person_rounded,
+                      size: 38,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     'Welcome back',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Sign in to access your personalized experience.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 24),
-                  _buildUserPicker(provider),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _usernameController,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.username],
-                    decoration: const InputDecoration(
-                      labelText: 'Username',
-                      prefixIcon: Icon(Icons.person_outline),
-                      border: OutlineInputBorder(),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Enter a username.';
-                      }
-                      return null;
-                    },
-                    onChanged: (_) => provider.clearLoginError(),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _hidePassword,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(provider),
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.key_outlined),
-                      suffixIcon: IconButton(
-                        tooltip: _hidePassword
-                            ? 'Show password'
-                            : 'Hide password',
-                        onPressed: () {
-                          setState(() {
-                            _hidePassword = !_hidePassword;
-                          });
-                        },
-                        icon: Icon(
-                          _hidePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildUserPicker(provider),
+                          if (provider.loginUsers.isNotEmpty)
+                            const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _usernameController,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.username],
+                            decoration: _fieldDecoration(
+                              label: 'Username',
+                              icon: Icons.person_outline_rounded,
+                              colorScheme: colorScheme,
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Enter your username.';
+                              }
+                              return null;
+                            },
+                            onChanged: (_) => provider.clearLoginError(),
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _hidePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            onFieldSubmitted: (_) => _submit(provider),
+                            decoration:
+                                _fieldDecoration(
+                                  label: 'Password',
+                                  icon: Icons.key_outlined,
+                                  colorScheme: colorScheme,
+                                ).copyWith(
+                                  suffixIcon: IconButton(
+                                    tooltip: _hidePassword
+                                        ? 'Show password'
+                                        : 'Hide password',
+                                    onPressed: () {
+                                      setState(() {
+                                        _hidePassword = !_hidePassword;
+                                      });
+                                    },
+                                    icon: Icon(
+                                      _hidePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                    ),
+                                  ),
+                                ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Enter your password.';
+                              }
+                              return null;
+                            },
+                            onChanged: (_) => provider.clearLoginError(),
+                          ),
+                          if (provider.loginError != null) ...[
+                            const SizedBox(height: 14),
+                            _FormNotice(
+                              message: provider.loginError!,
+                              isError: true,
+                            ),
+                          ],
+                          if (provider.userListError != null) ...[
+                            const SizedBox(height: 14),
+                            _FormNotice(
+                              message: provider.userListError!,
+                              isError: true,
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: provider.retryLoadingUsers,
+                                child: const Text('Retry loading demo users'),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 20),
+                          SizedBox(
+                            height: 52,
+                            child: FilledButton(
+                              onPressed: provider.isSubmitting
+                                  ? null
+                                  : () => _submit(provider),
+                              child: provider.isSubmitting
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Text('Sign in'),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Your session is stored securely on this device.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
+                        ],
                       ),
-                      border: const OutlineInputBorder(),
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Enter a password.';
-                      }
-                      return null;
-                    },
-                    onChanged: (_) => provider.clearLoginError(),
-                  ),
-                  if (provider.loginError != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      provider.loginError!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                  if (provider.userListError != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      provider.userListError!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: provider.retryLoadingUsers,
-                      child: const Text('Retry loading users'),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: provider.isSubmitting
-                        ? null
-                        : () => _submit(provider),
-                    child: provider.isSubmitting
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Log in'),
                   ),
                 ],
               ),
@@ -170,9 +219,12 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
       initialValue: _selectedUsername,
       isExpanded: true,
       decoration: const InputDecoration(
-        labelText: 'Choose a demo user',
-        helperText: 'Selecting a user fills in their /users credentials.',
-        border: OutlineInputBorder(),
+        labelText: 'Demo account',
+        helperText: 'Choose a test user or enter credentials manually.',
+        prefixIcon: Icon(Icons.verified_user_outlined),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
       ),
       items: provider.loginUsers
           .map(
@@ -204,6 +256,72 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
     await provider.login(
       username: _usernameController.text.trim(),
       password: _passwordController.text,
+    );
+    if (!mounted || !provider.isAuthenticated) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  InputDecoration _fieldDecoration({
+    required String label,
+    required IconData icon,
+    required ColorScheme colorScheme,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      filled: true,
+      fillColor: colorScheme.surface,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colorScheme.outlineVariant),
+      ),
+    );
+  }
+}
+
+class _FormNotice extends StatelessWidget {
+  const _FormNotice({required this.message, this.isError = false});
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isError
+            ? colorScheme.errorContainer
+            : colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.info_outline,
+            size: 18,
+            color: isError
+                ? colorScheme.onErrorContainer
+                : colorScheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                color: isError
+                    ? colorScheme.onErrorContainer
+                    : colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

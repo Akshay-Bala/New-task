@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:productcart/features/initial/presentation/initial_screen.dart';
 
-import 'authentication_page.dart';
+import 'authenticated_home_page.dart';
 import 'providers/auth_provider.dart';
 
 class AuthGate extends StatelessWidget {
@@ -16,12 +16,12 @@ class AuthGate extends StatelessWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (provider.isAuthenticated) {
-      return const InitialScreen();
+      return const AuthenticatedHomePage();
     }
     if (provider.sessionError != null) {
       return _SessionRecovery(message: provider.sessionError!);
     }
-    return const AuthenticationPage();
+    return const InitialScreen();
   }
 }
 

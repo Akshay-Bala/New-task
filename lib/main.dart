@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:productcart/features/initial/presentation/initial_screen.dart';
 import 'package:productcart/features/task_1_products/data/services/product_service.dart';
 import 'package:productcart/features/task_1_products/presentation/providers/product_provider.dart';
 import 'package:productcart/features/task_5_authentication/data/services/auth_service.dart';
+import 'package:productcart/features/task_5_authentication/presentation/auth_gate.dart';
 import 'package:productcart/features/task_5_authentication/data/services/secure_token_storage.dart';
 import 'package:productcart/features/task_5_authentication/presentation/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
@@ -36,7 +36,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const InitialScreen(),
+      home: const AuthGate(),
     );
   }
 }

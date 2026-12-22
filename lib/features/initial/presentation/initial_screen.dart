@@ -4,6 +4,7 @@ import 'package:productcart/features/task_1_products/presentation/product_screen
 import 'package:productcart/features/task_2_infinite_scroll/presentation/infinite_scroll_screen.dart';
 import 'package:productcart/features/task_3_debounced_search/presentation/product_search_screen.dart';
 import 'package:productcart/features/task_4_weather_app/presentation/weather_app_screen.dart';
+import 'package:productcart/features/task_5_authentication/presentation/authentication_page.dart';
 import 'package:productcart/features/task_5_authentication/presentation/providers/auth_provider.dart';
 import 'package:productcart/features/task_1_products/presentation/providers/product_provider.dart';
 import 'package:provider/provider.dart';
@@ -199,14 +200,8 @@ class InitialScreen extends StatelessWidget {
       color: Color(0xFFEA580C),
     ),
     (
-      title: 'My Cart',
-      subtitle: 'Review selected items',
-      icon: Icons.shopping_bag_outlined,
-      color: Color(0xFF059669),
-    ),
-    (
       title: 'Account',
-      subtitle: 'Manage your session',
+      subtitle: 'Sign in to your account',
       icon: Icons.person_outline_rounded,
       color: Color(0xFFDB2777),
     ),
@@ -227,9 +222,6 @@ class InitialScreen extends StatelessWidget {
         _open(context, const WeatherAppScreen());
         break;
       case 4:
-        _open(context, const CartScreen());
-        break;
-      case 5:
         _showAccountActions(context);
         break;
     }
@@ -240,6 +232,12 @@ class InitialScreen extends StatelessWidget {
   }
 
   void _showAccountActions(BuildContext context) {
+    final authProvider = context.read<AuthProvider>();
+    if (!authProvider.isAuthenticated) {
+      _open(context, const AuthenticationPage());
+      return;
+    }
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
