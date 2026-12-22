@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/config/colors.dart';
+import 'package:productcart/core/constants/widgets/scaffold_messenger_widget.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models/weather_forecast_day.dart';
@@ -54,10 +56,7 @@ class _WeatherContentState extends State<_WeatherContent> {
     );
   }
 
-  Widget _buildWeatherBody(
-    BuildContext context,
-    WeatherProvider provider,
-  ) {
+  Widget _buildWeatherBody(BuildContext context, WeatherProvider provider) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return RefreshIndicator(
@@ -84,8 +83,7 @@ class _WeatherContentState extends State<_WeatherContent> {
               ),
               IconButton(
                 tooltip: 'Refresh weather',
-                onPressed:
-                    provider.isLoading ? null : provider.refreshWeather,
+                onPressed: provider.isLoading ? null : provider.refreshWeather,
                 icon: const Icon(Icons.refresh_rounded),
               ),
               const SizedBox(width: 4),
@@ -234,9 +232,9 @@ class _WeatherLoading extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Getting your local forecast',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
@@ -273,9 +271,9 @@ class _WeatherUnavailable extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Weather data is unavailable',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(
@@ -336,10 +334,7 @@ class _InlineNotice extends StatelessWidget {
 }
 
 class _CityResults extends StatelessWidget {
-  const _CityResults({
-    required this.locations,
-    required this.onSelected,
-  });
+  const _CityResults({required this.locations, required this.onSelected});
 
   final List<WeatherLocation> locations;
   final ValueChanged<WeatherLocation> onSelected;
@@ -469,18 +464,18 @@ class _WeatherError extends StatelessWidget {
         ? await provider.openLocationSettings()
         : await provider.openAppSettings();
     if (!opened && context.mounted) {
-      ScaffoldMessenger.of(
+      AppSnackBar.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Could not open settings.')));
+        type: SnackBarType.error,
+        title: 'Settings unavailable',
+        message: 'Could not open device settings.',
+      );
     }
   }
 }
 
 class _CacheNotice extends StatelessWidget {
-  const _CacheNotice({
-    required this.message,
-    this.isWarning = false,
-  });
+  const _CacheNotice({required this.message, this.isWarning = false});
 
   final String message;
   final bool isWarning;
@@ -540,11 +535,11 @@ class _WeatherSummary extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF176B87), Color(0xFF123B5D)],
+            colors: [AppColors.teal, AppColors.navy],
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF123B5D).withValues(alpha: 0.18),
+              color: AppColors.navy.withValues(alpha: 0.18),
               blurRadius: 22,
               offset: const Offset(0, 10),
             ),
@@ -558,7 +553,7 @@ class _WeatherSummary extends StatelessWidget {
                 const Icon(
                   Icons.location_on_rounded,
                   size: 18,
-                  color: Colors.white70,
+                  color: AppColors.white70,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -567,7 +562,7 @@ class _WeatherSummary extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
+                      color: AppColors.white,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -575,7 +570,7 @@ class _WeatherSummary extends StatelessWidget {
                 if (isCached)
                   const Icon(
                     Icons.cloud_done_outlined,
-                    color: Colors.white70,
+                    color: AppColors.white70,
                     size: 20,
                   ),
               ],
@@ -584,7 +579,7 @@ class _WeatherSummary extends StatelessWidget {
             Text(
               _fullDate(DateTime.now()),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.white.withValues(alpha: 0.72),
+                color: AppColors.white.withValues(alpha: 0.72),
               ),
             ),
             const SizedBox(height: 18),
@@ -599,7 +594,7 @@ class _WeatherSummary extends StatelessWidget {
                         '${current.temperatureCelsius.round()}°',
                         style: Theme.of(context).textTheme.displayLarge
                             ?.copyWith(
-                              color: Colors.white,
+                              color: AppColors.white,
                               height: 1,
                               fontWeight: FontWeight.w300,
                             ),
@@ -609,7 +604,7 @@ class _WeatherSummary extends StatelessWidget {
                         current.condition,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
-                              color: Colors.white,
+                              color: AppColors.white,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
@@ -620,7 +615,7 @@ class _WeatherSummary extends StatelessWidget {
                           'L: ${today.temperatureMinCelsius.round()}°',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
+                                color: AppColors.white.withValues(alpha: 0.8),
                               ),
                         ),
                       ],
@@ -631,19 +626,19 @@ class _WeatherSummary extends StatelessWidget {
                 Icon(
                   _weatherIcon(current.weatherCode, current.isDay),
                   size: 88,
-                  color: const Color(0xFFFFD166),
+                  color: AppColors.sun,
                 ),
               ],
             ),
             const SizedBox(height: 18),
-            Divider(color: Colors.white.withValues(alpha: 0.18), height: 1),
+            Divider(color: AppColors.white.withValues(alpha: 0.18), height: 1),
             const SizedBox(height: 12),
             Row(
               children: [
                 Icon(
                   Icons.update_rounded,
                   size: 16,
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: AppColors.white.withValues(alpha: 0.72),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -652,7 +647,7 @@ class _WeatherSummary extends StatelessWidget {
                         ? 'Update time unavailable'
                         : 'Updated ${_formatDateTime(lastUpdated!.toLocal())}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.78),
+                      color: AppColors.white.withValues(alpha: 0.78),
                     ),
                   ),
                 ),
@@ -660,7 +655,7 @@ class _WeatherSummary extends StatelessWidget {
                   Text(
                     'Saved',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.78),
+                      color: AppColors.white.withValues(alpha: 0.78),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -736,9 +731,10 @@ class _ForecastSection extends StatelessWidget {
                   showDivider: index < forecast.take(5).length - 1,
                 );
               }),
-          ]),
+          ],
         ),
-      );
+      ),
+    );
   }
 }
 
@@ -821,8 +817,7 @@ class _ForecastDayRow extends StatelessWidget {
             ],
           ),
         ),
-        if (showDivider)
-          Divider(height: 1, color: colorScheme.outlineVariant),
+        if (showDivider) Divider(height: 1, color: colorScheme.outlineVariant),
       ],
     );
   }
@@ -869,8 +864,7 @@ String _weekdayFull(int weekday) => switch (weekday) {
   _ => '',
 };
 
-String _shortDate(DateTime date) =>
-    '${date.day} ${_monthShort(date.month)}';
+String _shortDate(DateTime date) => '${date.day} ${_monthShort(date.month)}';
 
 String _monthShort(int month) => switch (month) {
   1 => 'Jan',
@@ -889,7 +883,8 @@ String _monthShort(int month) => switch (month) {
 };
 
 IconData _weatherIcon(int code, bool isDay) {
-  if (code == 0) return isDay ? Icons.wb_sunny_outlined : Icons.nightlight_round;
+  if (code == 0)
+    return isDay ? Icons.wb_sunny_outlined : Icons.nightlight_round;
   if (code >= 95) return Icons.thunderstorm;
   if ((code >= 71 && code <= 77) || code == 85 || code == 86) {
     return Icons.ac_unit;

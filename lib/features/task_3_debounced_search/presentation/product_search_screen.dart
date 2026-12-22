@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/config/colors.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models/search_product.dart';
@@ -60,7 +61,7 @@ class _ProductSearchContentState extends State<_ProductSearchContent> {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF2563EB), Color(0xFF0891B2)],
+                      colors: [AppColors.blue, AppColors.cyan],
                     ),
                   ),
                   child: Column(
@@ -70,7 +71,7 @@ class _ProductSearchContentState extends State<_ProductSearchContent> {
                       Text(
                         'Smart search',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.82),
+                          color: AppColors.white.withValues(alpha: 0.82),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -79,7 +80,7 @@ class _ProductSearchContentState extends State<_ProductSearchContent> {
                         'Find exactly what\nyou are looking for',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
-                              color: Colors.white,
+                              color: AppColors.white,
                               height: 1.12,
                               fontWeight: FontWeight.w800,
                             ),

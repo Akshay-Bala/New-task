@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/constants/widgets/scaffold_messenger_widget.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models/cart_item.dart';
@@ -113,14 +114,12 @@ class CartScreen extends StatelessWidget {
                         ),
                       ),
                       FilledButton.icon(
-                        onPressed: () =>
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Checkout is ready for integration',
-                                ),
-                              ),
-                            ),
+                        onPressed: () => AppSnackBar.show(
+                          context,
+                          type: SnackBarType.info,
+                          title: 'Checkout',
+                          message: 'Checkout is ready for integration.',
+                        ),
                         icon: const Icon(Icons.lock_outline_rounded),
                         label: const Text('Checkout'),
                         style: FilledButton.styleFrom(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/models/auth_models.dart';
 import 'providers/auth_provider.dart';
 
 class AuthenticationPage extends StatefulWidget {
@@ -16,7 +17,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
-  String? _selectedUsername;
+  DemoLoginUser? _selectedDemoUser;
   bool _hidePassword = true;
 
   @override
@@ -67,7 +68,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Welcome back',
+                    'Welcome',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -94,11 +95,17 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _buildUserPicker(provider),
+                          if (_selectedDemoUser != null) ...[
+                            const SizedBox(height: 12),
+                            _DemoCredentialsReference(user: _selectedDemoUser!),
+                          ],
                           if (provider.loginUsers.isNotEmpty)
                             const SizedBox(height: 16),
                           TextFormField(
                             controller: _usernameController,
                             textInputAction: TextInputAction.next,
+                            autocorrect: false,
+                            enableSuggestions: false,
                             autofillHints: const [AutofillHints.username],
                             decoration: _fieldDecoration(
                               label: 'Username',
@@ -118,6 +125,8 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                             controller: _passwordController,
                             obscureText: _hidePassword,
                             textInputAction: TextInputAction.done,
+                            autocorrect: false,
+                            enableSuggestions: false,
                             autofillHints: const [AutofillHints.password],
                             onFieldSubmitted: (_) => _submit(provider),
                             decoration:
@@ -216,11 +225,11 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
     if (provider.loginUsers.isEmpty) return const SizedBox.shrink();
 
     return DropdownButtonFormField<String>(
-      initialValue: _selectedUsername,
+      initialValue: _selectedDemoUser?.username,
       isExpanded: true,
       decoration: const InputDecoration(
-        labelText: 'Demo account',
-        helperText: 'Choose a test user or enter credentials manually.',
+        labelText: 'Test account reference (optional)',
+        helperText: 'Choose an account to view its credentials below.',
         prefixIcon: Icon(Icons.verified_user_outlined),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
@@ -239,10 +248,9 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
         for (final user in provider.loginUsers) {
           if (user.username == username) {
             setState(() {
-              _selectedUsername = username;
-              _usernameController.text = user.username;
-              _passwordController.text = user.password;
+              _selectedDemoUser = user;
             });
+            provider.clearLoginError();
             break;
           }
         }
@@ -278,6 +286,48 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: colorScheme.outlineVariant),
+      ),
+    );
+  }
+}
+
+class _DemoCredentialsReference extends StatelessWidget {
+  const _DemoCredentialsReference({required this.user});
+
+  final DemoLoginUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Type these test credentials manually',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: colorScheme.onSecondaryContainer,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SelectableText(
+            'Username: ${user.username}',
+            style: TextStyle(color: colorScheme.onSecondaryContainer),
+          ),
+          const SizedBox(height: 4),
+          SelectableText(
+            'Password: ${user.password}',
+            style: TextStyle(color: colorScheme.onSecondaryContainer),
+          ),
+        ],
       ),
     );
   }

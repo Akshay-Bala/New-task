@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/config/colors.dart';
 
 enum SnackBarType { success, error, warning, info }
 
@@ -11,33 +12,54 @@ class AppSnackBar {
     SnackBarType type = SnackBarType.info,
     String? title,
   }) {
-    final _SnackBarStyle style = _getStyle(type);
+    final style = _getStyle(type);
 
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final textTheme = Theme.of(context).textTheme;
 
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.transparent,
+          backgroundColor: AppColors.transparent,
           elevation: 0,
           padding: EdgeInsets.zero,
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           duration: const Duration(seconds: 4),
           content: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
             decoration: BoxDecoration(
               color: style.backgroundColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: AppColors.white.withValues(alpha: 0.18),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: style.backgroundColor.withValues(alpha: 0.24),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Icon(style.icon, size: 24, color: style.foregroundColor),
-
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    style.icon,
+                    size: 21,
+                    color: style.foregroundColor,
+                  ),
+                ),
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -45,37 +67,31 @@ class AppSnackBar {
                     children: <Widget>[
                       Text(
                         title ?? style.title,
-                        style: AppTextStyles.inter14(
+                        style: textTheme.titleSmall?.copyWith(
                           color: style.foregroundColor,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-
-                      const SizedBox(height: 2),
-
+                      const SizedBox(height: 3),
                       Text(
                         message,
-                        style: AppTextStyles.inter12(
-                          color: style.foregroundColor,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: style.foregroundColor.withValues(alpha: 0.9),
                           fontWeight: FontWeight.w500,
-                        ).copyWith(height: 1.35),
+                          height: 1.35,
+                        ),
                       ),
                     ],
                   ),
                 ),
-
-                const SizedBox(width: 10),
-
-                InkWell(
-                  onTap: messenger.hideCurrentSnackBar,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: style.foregroundColor,
-                    ),
+                IconButton(
+                  tooltip: 'Dismiss message',
+                  onPressed: messenger.hideCurrentSnackBar,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 19,
+                    color: style.foregroundColor.withValues(alpha: 0.85),
                   ),
                 ),
               ],
@@ -91,32 +107,32 @@ class AppSnackBar {
         return const _SnackBarStyle(
           title: 'Success',
           icon: Icons.check_circle_rounded,
-          backgroundColor: Color(0xFF176B3A),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.success,
+          foregroundColor: AppColors.white,
         );
 
       case SnackBarType.error:
         return const _SnackBarStyle(
           title: 'Error',
           icon: Icons.error_rounded,
-          backgroundColor: Color(0xFFB42318),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.error,
+          foregroundColor: AppColors.white,
         );
 
       case SnackBarType.warning:
         return const _SnackBarStyle(
           title: 'Warning',
           icon: Icons.warning_amber_rounded,
-          backgroundColor: Color(0xFF8A5700),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.warning,
+          foregroundColor: AppColors.white,
         );
 
       case SnackBarType.info:
         return const _SnackBarStyle(
           title: 'Information',
           icon: Icons.info_rounded,
-          backgroundColor: Color(0xFF175CD3),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.info,
+          foregroundColor: AppColors.white,
         );
     }
   }
@@ -146,10 +162,9 @@ class SnackBarTestPage extends StatelessWidget {
       children: <Widget>[
         Text(
           'SnackBar Preview',
-          style: AppTextStyles.inter18(
-            color: Colors.black,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
 
         const SizedBox(height: 16),
@@ -157,7 +172,7 @@ class SnackBarTestPage extends StatelessWidget {
         _SnackBarTestButton(
           title: 'Show Success',
           icon: Icons.check_circle_outline_rounded,
-          color: const Color(0xFF2E7D32),
+          color: AppColors.success,
           onTap: () {
             AppSnackBar.show(
               context,
@@ -172,7 +187,7 @@ class SnackBarTestPage extends StatelessWidget {
         _SnackBarTestButton(
           title: 'Show Error',
           icon: Icons.error_outline_rounded,
-          color: const Color(0xFFD32F2F),
+          color: AppColors.error,
           onTap: () {
             AppSnackBar.show(
               context,
@@ -187,7 +202,7 @@ class SnackBarTestPage extends StatelessWidget {
         _SnackBarTestButton(
           title: 'Show Warning',
           icon: Icons.warning_amber_rounded,
-          color: const Color(0xFFED8B00),
+          color: AppColors.warning,
           onTap: () {
             AppSnackBar.show(
               context,
@@ -202,7 +217,7 @@ class SnackBarTestPage extends StatelessWidget {
         _SnackBarTestButton(
           title: 'Show Information',
           icon: Icons.info_outline_rounded,
-          color: const Color(0xFF1976D2),
+          color: AppColors.info,
           onTap: () {
             AppSnackBar.show(
               context,
@@ -232,7 +247,7 @@ class _SnackBarTestButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -261,9 +276,9 @@ class _SnackBarTestButton extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: AppTextStyles.inter12(
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: color,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

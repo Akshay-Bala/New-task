@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/config/colors.dart';
+import 'package:productcart/core/constants/widgets/scaffold_messenger_widget.dart';
 import 'package:productcart/features/task_1_products/presentation/cart_screen.dart';
 import 'package:productcart/features/task_1_products/presentation/product_screen.dart';
 import 'package:productcart/features/task_2_infinite_scroll/presentation/infinite_scroll_screen.dart';
@@ -179,31 +181,31 @@ class InitialScreen extends StatelessWidget {
       title: 'Catalogue',
       subtitle: 'Browse products',
       icon: Icons.grid_view_rounded,
-      color: Color(0xFF6750A4),
+      color: AppColors.purple,
     ),
     (
       title: 'Infinite Scroll',
       subtitle: 'Discover as you scroll',
       icon: Icons.auto_awesome_mosaic_outlined,
-      color: Color(0xFF0891B2),
+      color: AppColors.cyan,
     ),
     (
       title: 'Debounce search',
       subtitle: 'search',
       icon: Icons.search,
-      color: Color(0xFFAC7849),
+      color: AppColors.brown,
     ),
     (
       title: 'Weather',
       subtitle: 'Forecast and live conditions',
       icon: Icons.cloud_rounded,
-      color: Color(0xFFEA580C),
+      color: AppColors.orange,
     ),
     (
       title: 'Account',
       subtitle: 'Sign in to your account',
       icon: Icons.person_outline_rounded,
-      color: Color(0xFFDB2777),
+      color: AppColors.pink,
     ),
   ];
 
@@ -267,16 +269,17 @@ class InitialScreen extends StatelessWidget {
 
   Future<void> logout(BuildContext context) async {
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final authProvider = context.read<AuthProvider>();
     final loggedOut = await authProvider.logout();
 
     if (loggedOut) {
       navigator.popUntil((route) => route.isFirst);
     } else {
-      final error = authProvider.logoutError;
-      messenger.showSnackBar(
-        SnackBar(content: Text(error ?? 'Could not log out securely.')),
+      AppSnackBar.show(
+        context,
+        type: SnackBarType.error,
+        title: 'Sign out failed',
+        message: authProvider.logoutError ?? 'Could not log out securely.',
       );
     }
   }
@@ -299,11 +302,11 @@ class _HeroCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+          colors: [AppColors.purpleBright, AppColors.purpleDeep],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.22),
+            color: AppColors.purpleBright.withValues(alpha: 0.22),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -319,7 +322,7 @@ class _HeroCard extends StatelessWidget {
                 Text(
                   'Shop smarter',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
+                    color: AppColors.white.withValues(alpha: 0.82),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -327,7 +330,7 @@ class _HeroCard extends StatelessWidget {
                 Text(
                   'Discover products\nbuilt for every day',
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
+                    color: AppColors.white,
                     height: 1.12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -336,8 +339,8 @@ class _HeroCard extends StatelessWidget {
                 FilledButton(
                   onPressed: onExplore,
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF4F46E5),
+                    backgroundColor: AppColors.white,
+                    foregroundColor: AppColors.purpleBright,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
                       vertical: 12,
@@ -353,12 +356,12 @@ class _HeroCard extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: AppColors.white.withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.shopping_bag_rounded,
-              color: Colors.white,
+              color: AppColors.white,
               size: 38,
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/config/colors.dart';
 import 'package:productcart/features/task_1_products/data/services/product_service.dart';
 import 'package:productcart/features/task_1_products/presentation/providers/product_provider.dart';
 import 'package:productcart/features/task_5_authentication/data/services/auth_service.dart';
@@ -33,7 +34,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Products',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        colorScheme: AppColors.colorScheme,
         useMaterial3: true,
       ),
       home: const AuthGate(),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/constants/widgets/scaffold_messenger_widget.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/auth_provider.dart';
@@ -17,16 +18,6 @@ class AuthenticatedHomePage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Your account'),
         automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            onPressed: provider.isLoggingOut
-                ? null
-                : () => _logout(context, provider),
-            icon: const Icon(Icons.logout_rounded),
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       body: SafeArea(
         child: Center(
@@ -64,17 +55,6 @@ class AuthenticatedHomePage extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Your account is protected. Your session token is '
-                      'stored securely on this device and will be checked '
-                      'again the next time you open the app.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.5,
-                      ),
                     ),
                     const SizedBox(height: 24),
                     if (user != null)
@@ -149,10 +129,11 @@ class AuthenticatedHomePage extends StatelessWidget {
     final loggedOut = await provider.logout();
     if (!context.mounted || loggedOut) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(provider.logoutError ?? 'Could not log out securely.'),
-      ),
+    AppSnackBar.show(
+      context,
+      type: SnackBarType.error,
+      title: 'Sign out failed',
+      message: provider.logoutError ?? 'Could not log out securely.',
     );
   }
 }

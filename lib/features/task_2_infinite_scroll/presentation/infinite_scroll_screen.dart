@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/core/config/colors.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models/infinite_scroll_product.dart';
@@ -102,7 +103,7 @@ class _InfiniteScrollContentState extends State<_InfiniteScrollContent> {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF0891B2), Color(0xFF2563EB)],
+                        colors: [AppColors.cyan, AppColors.blue],
                       ),
                     ),
                     child: Row(
@@ -116,7 +117,7 @@ class _InfiniteScrollContentState extends State<_InfiniteScrollContent> {
                                 'Infinite collection',
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: Colors.white.withValues(
+                                      color: AppColors.white.withValues(
                                         alpha: 0.82,
                                       ),
                                       fontWeight: FontWeight.w600,
@@ -127,7 +128,7 @@ class _InfiniteScrollContentState extends State<_InfiniteScrollContent> {
                                 'Keep scrolling to\ndiscover more',
                                 style: Theme.of(context).textTheme.headlineSmall
                                     ?.copyWith(
-                                      color: Colors.white,
+                                      color: AppColors.white,
                                       height: 1.12,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -140,12 +141,12 @@ class _InfiniteScrollContentState extends State<_InfiniteScrollContent> {
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
+                              color: AppColors.white.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.auto_awesome_mosaic_rounded,
-                              color: Colors.white,
+                              color: AppColors.white,
                               size: 34,
                             ),
                           ),
