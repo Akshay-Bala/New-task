@@ -46,143 +46,161 @@ class _WeatherContentState extends State<_WeatherContent> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WeatherProvider>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Local Weather'),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh weather',
-            onPressed: provider.isLoading ? null : provider.refreshWeather,
-            icon: const Icon(Icons.refresh),
+      backgroundColor: colorScheme.surface,
+      body: SafeArea(child: _buildWeatherBody(context, provider)),
+    );
+  }
+
+  Widget _buildWeatherBody(
+    BuildContext context,
+    WeatherProvider provider,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return RefreshIndicator(
+      onRefresh: provider.refreshWeather,
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            title: const Text('Weather'),
+            actions: [
+              IconButton(
+                tooltip: 'Use my location',
+                onPressed: provider.isLoading
+                    ? null
+                    : () {
+                        _cityController.clear();
+                        provider.loadWeather();
+                      },
+                icon: const Icon(Icons.my_location_rounded),
+              ),
+              IconButton(
+                tooltip: 'Refresh weather',
+                onPressed:
+                    provider.isLoading ? null : provider.refreshWeather,
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _cityController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: provider.searchCities,
-                    decoration: const InputDecoration(
-                      hintText: 'Search by city',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
-                    ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: TextField(
+                controller: _cityController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: provider.searchCities,
+                decoration: InputDecoration(
+                  hintText: 'Search a city',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: provider.isSearchingCities
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : IconButton(
+                          tooltip: 'Search city',
+                          onPressed: () =>
+                              provider.searchCities(_cityController.text),
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                        ),
+                  filled: true,
+                  fillColor: colorScheme.surfaceContainerHighest,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Search city',
-                  onPressed: provider.isSearchingCities
-                      ? null
-                      : () => provider.searchCities(_cityController.text),
-                  icon: provider.isSearchingCities
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.search),
-                ),
-                IconButton(
-                  tooltip: 'Use my location',
-                  onPressed: provider.isLoading
-                      ? null
-                      : () {
-                          _cityController.clear();
-                          provider.loadWeather();
-                        },
-                  icon: const Icon(Icons.my_location),
-                ),
-              ],
+              ),
             ),
           ),
           if (provider.citySearchError != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  provider.citySearchError!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: _InlineNotice(
+                  message: provider.citySearchError!,
+                  isError: true,
                 ),
               ),
             ),
           if (provider.cityResults.isNotEmpty)
-            _CityResults(
-              locations: provider.cityResults,
-              onSelected: _selectCity,
+            SliverToBoxAdapter(
+              child: _CityResults(
+                locations: provider.cityResults,
+                onSelected: _selectCity,
+              ),
             ),
-          Expanded(child: _buildWeatherBody(provider)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWeatherBody(WeatherProvider provider) {
-    if (provider.report == null && provider.isLoading) {
-      return const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Loading current weather and forecast...'),
-          ],
-        ),
-      );
-    }
-
-    final report = provider.report;
-    if (report == null && provider.errorMessage != null) {
-      return RefreshIndicator(
-        onRefresh: provider.refreshWeather,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            const SizedBox(height: 100),
+          if (provider.report == null && provider.isLoading)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: _WeatherLoading(),
+            )
+          else if (provider.report == null && provider.errorMessage != null)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _WeatherError(
+                provider: provider,
+                message: provider.errorMessage!,
+              ),
+            )
+          else if (provider.report == null)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: _WeatherUnavailable(),
+            )
+          else ...[
+            if (provider.isLoading)
+              const SliverToBoxAdapter(
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            if (provider.errorMessage != null)
+              SliverToBoxAdapter(
+                child: _WeatherError(
+                  provider: provider,
+                  message: provider.errorMessage!,
+                  compact: true,
+                ),
+              ),
             if (provider.cacheWarning != null)
-              _CacheNotice(message: provider.cacheWarning!, isWarning: true),
-            _WeatherError(provider: provider, message: provider.errorMessage!),
+              SliverToBoxAdapter(
+                child: _CacheNotice(
+                  message: provider.cacheWarning!,
+                  isWarning: true,
+                ),
+              ),
+            if (provider.isShowingCachedWeather &&
+                provider.errorMessage == null)
+              const SliverToBoxAdapter(
+                child: _CacheNotice(
+                  message: 'Showing saved weather while checking for updates.',
+                ),
+              ),
+            SliverToBoxAdapter(
+              child: _WeatherSummary(
+                report: provider.report!,
+                locationName: provider.locationName,
+                lastUpdated: provider.lastUpdated,
+                isCached: provider.isShowingCachedWeather,
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: _ForecastSection(forecast: provider.report!.forecast),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
           ],
-        ),
-      );
-    }
-
-    if (report == null) {
-      return const Center(child: Text('Weather data is unavailable.'));
-    }
-
-    return RefreshIndicator(
-      onRefresh: provider.refreshWeather,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          if (provider.isLoading) const LinearProgressIndicator(),
-          if (provider.errorMessage != null)
-            _WeatherError(
-              provider: provider,
-              message: provider.errorMessage!,
-              compact: true,
-            ),
-          if (provider.cacheWarning != null)
-            _CacheNotice(message: provider.cacheWarning!, isWarning: true),
-          if (provider.isShowingCachedWeather && provider.errorMessage == null)
-            const _CacheNotice(
-              message: 'Showing saved weather while checking for updates.',
-            ),
-          _WeatherSummary(
-            report: report,
-            locationName: provider.locationName,
-            lastUpdated: provider.lastUpdated,
-            isCached: provider.isShowingCachedWeather,
-          ),
-          _ForecastSection(forecast: report.forecast),
         ],
       ),
     );
@@ -191,6 +209,129 @@ class _WeatherContentState extends State<_WeatherContent> {
   void _selectCity(WeatherLocation location) {
     _cityController.text = location.name;
     context.read<WeatherProvider>().loadCityWeather(location);
+  }
+}
+
+class _WeatherLoading extends StatelessWidget {
+  const _WeatherLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_sync_outlined,
+              size: 58,
+              color: colorScheme.primary,
+            ),
+            const SizedBox(height: 18),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 14),
+            Text(
+              'Getting your local forecast',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Finding your location and today’s weather',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeatherUnavailable extends StatelessWidget {
+  const _WeatherUnavailable();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 56,
+              color: colorScheme.outline,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Weather data is unavailable',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Pull down to refresh or search for a city.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineNotice extends StatelessWidget {
+  const _InlineNotice({required this.message, this.isError = false});
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: isError
+            ? colorScheme.errorContainer
+            : colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isError ? Icons.info_outline_rounded : Icons.check_circle_outline,
+            size: 18,
+            color: isError
+                ? colorScheme.onErrorContainer
+                : colorScheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                color: isError
+                    ? colorScheme.onErrorContainer
+                    : colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -205,22 +346,40 @@ class _CityResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final itemHeight = locations.length > 3 ? 240.0 : locations.length * 64.0;
+
     return SizedBox(
-      height: locations.length * 64.0,
-      child: Card(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: ListView.separated(
-          itemCount: locations.length,
-          separatorBuilder: (context, index) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            final location = locations[index];
-            return ListTile(
-              dense: true,
-              leading: const Icon(Icons.location_city),
-              title: Text(location.displayName),
-              onTap: () => onSelected(location),
-            );
-          },
+      height: itemHeight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Material(
+          color: colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: ListView.separated(
+            itemCount: locations.length,
+            separatorBuilder: (context, index) => Divider(
+              height: 1,
+              indent: 56,
+              color: colorScheme.outlineVariant,
+            ),
+            itemBuilder: (context, index) {
+              final location = locations[index];
+              return ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                  child: const Icon(Icons.location_on_rounded, size: 20),
+                ),
+                title: Text(location.displayName),
+                subtitle: location.country == null
+                    ? null
+                    : Text(location.country!),
+                onTap: () => onSelected(location),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -246,35 +405,56 @@ class _WeatherError extends StatelessWidget {
     final servicesDisabled = failure == LocationFailure.servicesDisabled;
     final settingsAction = permanentlyDenied || servicesDisabled;
 
-    return Card(
-      margin: EdgeInsets.all(compact ? 12 : 24),
+    final colorScheme = Theme.of(context).colorScheme;
+    return Center(
       child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              servicesDisabled
-                  ? Icons.location_disabled_outlined
-                  : Icons.location_on_outlined,
-              size: compact ? 32 : 48,
+        padding: EdgeInsets.all(compact ? 12 : 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(24),
             ),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => settingsAction
-                  ? _openSettings(context, provider, servicesDisabled)
-                  : provider.refreshWeather(),
-              child: Text(
-                settingsAction
-                    ? servicesDisabled
-                          ? 'Location settings'
-                          : 'App settings'
-                    : 'Try again',
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  servicesDisabled
+                      ? Icons.location_disabled_outlined
+                      : Icons.location_on_outlined,
+                  size: compact ? 32 : 48,
+                  color: colorScheme.primary,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  servicesDisabled
+                      ? 'Location services are off'
+                      : 'Weather is unavailable',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(message, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => settingsAction
+                      ? _openSettings(context, provider, servicesDisabled)
+                      : provider.refreshWeather(),
+                  child: Text(
+                    settingsAction
+                        ? servicesDisabled
+                              ? 'Location settings'
+                              : 'App settings'
+                        : 'Try again',
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -348,51 +528,145 @@ class _WeatherSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = report.current;
+    final today = report.forecast.isEmpty ? null : report.forecast.first;
+
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-          child: Column(
-            children: [
-              Text(
-                locationName,
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF176B87), Color(0xFF123B5D)],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF123B5D).withValues(alpha: 0.18),
+              blurRadius: 22,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.location_on_rounded,
+                  size: 18,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    locationName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (isCached)
+                  const Icon(
+                    Icons.cloud_done_outlined,
+                    color: Colors.white70,
+                    size: 20,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _fullDate(DateTime.now()),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.white.withValues(alpha: 0.72),
               ),
-              const SizedBox(height: 16),
-              Icon(
-                _weatherIcon(current.weatherCode, current.isDay),
-                size: 64,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '${current.temperatureCelsius.toStringAsFixed(1)} °C',
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                current.condition,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                lastUpdated == null
-                    ? 'Last updated time unavailable'
-                    : 'Last updated ${_formatDateTime(lastUpdated!.toLocal())}',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              if (isCached) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Offline cached result',
-                  style: Theme.of(context).textTheme.labelMedium,
+            ),
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${current.temperatureCelsius.round()}°',
+                        style: Theme.of(context).textTheme.displayLarge
+                            ?.copyWith(
+                              color: Colors.white,
+                              height: 1,
+                              fontWeight: FontWeight.w300,
+                            ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        current.condition,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      if (today != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'H: ${today.temperatureMaxCelsius.round()}°  '
+                          'L: ${today.temperatureMinCelsius.round()}°',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.8),
+                              ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(
+                  _weatherIcon(current.weatherCode, current.isDay),
+                  size: 88,
+                  color: const Color(0xFFFFD166),
                 ),
               ],
-            ],
-          ),
+            ),
+            const SizedBox(height: 18),
+            Divider(color: Colors.white.withValues(alpha: 0.18), height: 1),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  Icons.update_rounded,
+                  size: 16,
+                  color: Colors.white.withValues(alpha: 0.72),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    lastUpdated == null
+                        ? 'Update time unavailable'
+                        : 'Updated ${_formatDateTime(lastUpdated!.toLocal())}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                    ),
+                  ),
+                ),
+                if (isCached)
+                  Text(
+                    'Saved',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -406,79 +680,150 @@ class _ForecastSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '5-day forecast',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              if (forecast.isEmpty)
-                const Text(
-                  'Forecast is unavailable in this saved result. '
-                  'Refresh while online to load it.',
-                )
-              else
-                SizedBox(
-                  height: 152,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: forecast.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      return _ForecastDayCard(day: forecast[index]);
-                    },
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '5-day forecast',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-            ],
-          ),
+                Icon(
+                  Icons.calendar_month_outlined,
+                  color: colorScheme.primary,
+                  size: 20,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'A look at the days ahead',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (forecast.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'Forecast is unavailable in this saved result. '
+                  'Refresh while online to load it.',
+                ),
+              )
+            else
+              ...forecast.take(5).toList().asMap().entries.map((entry) {
+                final index = entry.key;
+                final day = entry.value;
+                return _ForecastDayRow(
+                  day: day,
+                  label: index == 0 ? 'Today' : _weekday(day.date.weekday),
+                  showDivider: index < forecast.take(5).length - 1,
+                );
+              }),
+          ]),
         ),
-      ),
-    );
+      );
   }
 }
 
-class _ForecastDayCard extends StatelessWidget {
-  const _ForecastDayCard({required this.day});
+class _ForecastDayRow extends StatelessWidget {
+  const _ForecastDayRow({
+    required this.day,
+    required this.label,
+    required this.showDivider,
+  });
 
   final WeatherForecastDay day;
+  final String label;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 112,
-      child: Card(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Row(
             children: [
-              Text(_weekday(day.date.weekday)),
-              Icon(_weatherIcon(day.weatherCode, true), size: 24),
-              Text(
-                '${day.temperatureMaxCelsius.round()}° / '
-                '${day.temperatureMinCelsius.round()}°',
-                style: Theme.of(context).textTheme.labelLarge,
+              SizedBox(
+                width: 68,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _shortDate(day.date),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                _weatherIcon(day.weatherCode, true),
+                color: colorScheme.primary,
+                size: 26,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  day.condition,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
               Text(
-                day.condition,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+                '${day.temperatureMaxCelsius.round()}°',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 30,
+                child: Text(
+                  '${day.temperatureMinCelsius.round()}°',
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-      ),
+        if (showDivider)
+          Divider(height: 1, color: colorScheme.outlineVariant),
+      ],
     );
   }
 }
@@ -491,6 +836,55 @@ String _weekday(int weekday) => switch (weekday) {
   DateTime.friday => 'Fri',
   DateTime.saturday => 'Sat',
   DateTime.sunday => 'Sun',
+  _ => '',
+};
+
+String _fullDate(DateTime date) {
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return '${_weekdayFull(date.weekday)}, ${months[date.month - 1]} '
+      '${date.day}';
+}
+
+String _weekdayFull(int weekday) => switch (weekday) {
+  DateTime.monday => 'Monday',
+  DateTime.tuesday => 'Tuesday',
+  DateTime.wednesday => 'Wednesday',
+  DateTime.thursday => 'Thursday',
+  DateTime.friday => 'Friday',
+  DateTime.saturday => 'Saturday',
+  DateTime.sunday => 'Sunday',
+  _ => '',
+};
+
+String _shortDate(DateTime date) =>
+    '${date.day} ${_monthShort(date.month)}';
+
+String _monthShort(int month) => switch (month) {
+  1 => 'Jan',
+  2 => 'Feb',
+  3 => 'Mar',
+  4 => 'Apr',
+  5 => 'May',
+  6 => 'Jun',
+  7 => 'Jul',
+  8 => 'Aug',
+  9 => 'Sep',
+  10 => 'Oct',
+  11 => 'Nov',
+  12 => 'Dec',
   _ => '',
 };
 
