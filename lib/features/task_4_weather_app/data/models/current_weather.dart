@@ -9,7 +9,10 @@ class CurrentWeather {
   final int weatherCode;
   final bool isDay;
 
-  String get condition => switch (weatherCode) {
+  String get condition => weatherConditionForCode(weatherCode);
+}
+
+String weatherConditionForCode(int weatherCode) => switch (weatherCode) {
     0 => 'Clear sky',
     1 => 'Mainly clear',
     2 => 'Partly cloudy',
@@ -27,4 +30,3 @@ class CurrentWeather {
     96 || 99 => 'Thunderstorm with hail',
     _ => 'Conditions unavailable',
   };
-}
