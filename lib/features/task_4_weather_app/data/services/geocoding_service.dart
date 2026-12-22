@@ -1,21 +1,13 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:productcart/core/config/api.dart';
 
 import '../models/weather_location.dart';
 
 class GeocodingService {
   Future<List<WeatherLocation>> searchCities(String query) async {
-    final uri = Uri.https(
-      'geocoding-api.open-meteo.com',
-      '/v1/search',
-      {
-        'name': query,
-        'count': '5',
-        'language': 'en',
-        'format': 'json',
-      },
-    );
+    final uri = ApiEndpoints.geocodingSearchUri(query: query);
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:productcart/core/config/api.dart';
 
 import '../models/current_weather.dart';
 import '../models/weather_forecast_day.dart';
@@ -11,15 +12,10 @@ class OpenMeteoWeatherService {
     required double latitude,
     required double longitude,
   }) async {
-    final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
-      'latitude': '$latitude',
-      'longitude': '$longitude',
-      'current': 'temperature_2m,weather_code,is_day',
-      'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
-      'forecast_days': '5',
-      'temperature_unit': 'celsius',
-      'timezone': 'auto',
-    });
+    final uri = ApiEndpoints.openMeteoForecastUri(
+      latitude: latitude,
+      longitude: longitude,
+    );
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {

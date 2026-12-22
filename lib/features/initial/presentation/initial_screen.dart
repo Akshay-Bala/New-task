@@ -3,6 +3,8 @@ import 'package:productcart/features/products/presentation/cart_screen.dart';
 import 'package:productcart/features/products/presentation/product_screen.dart';
 import 'package:productcart/features/task_2_infinite_scroll/presentation/infinite_scroll_screen.dart';
 import 'package:productcart/features/task_4_weather_app/presentation/weather_app_screen.dart';
+import 'package:productcart/features/task_5_authentication/presentation/providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 
 class InitialScreen extends StatelessWidget {
   const InitialScreen({super.key});
@@ -20,7 +22,9 @@ class InitialScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Product Cart')),
+      appBar: AppBar(
+        title: const Text(''),
+      ),
       body: GridView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: _options.length,
@@ -79,5 +83,21 @@ class InitialScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> logout(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final authProvider = context.read<AuthProvider>();
+    final loggedOut = await authProvider.logout();
+
+    if (loggedOut) {
+      navigator.popUntil((route) => route.isFirst);
+    } else {
+      final error = authProvider.logoutError;
+      messenger.showSnackBar(
+        SnackBar(content: Text(error ?? 'Could not log out securely.')),
+      );
+    }
   }
 }

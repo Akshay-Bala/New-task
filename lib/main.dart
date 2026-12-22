@@ -1,14 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:productcart/features/initial/presentation/initial_screen.dart';
 import 'package:productcart/features/products/data/services/product_service.dart';
 import 'package:productcart/features/products/presentation/providers/product_provider.dart';
+import 'package:productcart/features/task_5_authentication/data/services/auth_service.dart';
+import 'package:productcart/features/task_5_authentication/data/services/secure_token_storage.dart';
+import 'package:productcart/features/task_5_authentication/presentation/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
-
-import 'features/initial/presentation/initial_screen.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ProductProvider(ProductService())..fetchProducts(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) =>
+              AuthProvider(AuthService(), SecureTokenStorage())..initialize(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProductProvider(ProductService())..fetchProducts(),
+        ),
+      ],
       child: const MyApp(),
     ),
   );

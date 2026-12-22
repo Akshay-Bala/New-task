@@ -1,14 +1,13 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:productcart/core/config/api.dart';
 
 import '../models/product.dart';
 
 class ProductService {
   Future<List<Product>> fetchProducts() async {
-    final response = await http.get(
-      Uri.parse('https://fakestoreapi.com/products'),
-    );
+    final response = await http.get(ApiEndpoints.fakeStoreProductsUri());
 
     if (response.statusCode != 200) {
       throw Exception(

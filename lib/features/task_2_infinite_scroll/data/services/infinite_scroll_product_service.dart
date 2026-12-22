@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:productcart/core/config/api.dart';
 
 import '../models/infinite_scroll_product.dart';
 
@@ -16,10 +17,10 @@ class InfiniteScrollProductService {
     required int limit,
     required int skip,
   }) async {
-    final uri = Uri.https('dummyjson.com', '/products', {
-      'limit': '$limit',
-      'skip': '$skip',
-    });
+    final uri = ApiEndpoints.dummyJsonProductsUri(
+      limit: limit,
+      skip: skip,
+    );
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {

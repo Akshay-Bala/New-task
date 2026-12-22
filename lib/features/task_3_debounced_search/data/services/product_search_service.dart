@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:productcart/core/config/api.dart';
 
 import '../models/search_product.dart';
 
@@ -9,11 +10,7 @@ class ProductSearchService {
     String query, {
     required Future<void> abortTrigger,
   }) async {
-    final uri = Uri.https(
-      'dummyjson.com',
-      '/products/search',
-      {'q': query},
-    );
+    final uri = ApiEndpoints.dummyJsonProductSearchUri(query);
     final client = http.Client();
 
     try {
