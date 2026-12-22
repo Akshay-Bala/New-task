@@ -24,28 +24,10 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ProductProvider>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
-        actions: [
-          IconButton(
-            tooltip: 'Cart (${provider.cartItemCount} items)',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const CartScreen(),
-                ),
-              );
-            },
-            icon: Badge(
-              isLabelVisible: provider.cartItemCount > 0,
-              label: Text('${provider.cartItemCount}'),
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: colorScheme.surface,
       body: _buildBody(context, provider),
     );
   }
@@ -62,10 +44,7 @@ class _ProductScreenState extends State<ProductScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                provider.errorMessage!,
-                textAlign: TextAlign.center,
-              ),
+              Text(provider.errorMessage!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: provider.fetchProducts,
@@ -83,87 +62,189 @@ class _ProductScreenState extends State<ProductScreen> {
 
     final products = provider.filteredProducts;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: TextField(
-            controller: _searchController,
-            onChanged: provider.setSearchQuery,
-            decoration: InputDecoration(
-              hintText: 'Search products by title',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchController.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      onPressed: () {
-                        _searchController.clear();
-                        provider.setSearchQuery('');
-                      },
-                      icon: const Icon(Icons.clear),
-                    ),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: DropdownButtonFormField<String>(
-            initialValue: provider.selectedCategory ?? '',
-            decoration: const InputDecoration(
-              labelText: 'Category',
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
-            items: [
-              const DropdownMenuItem(
-                value: '',
-                child: Text('All categories'),
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        SliverAppBar(
+          floating: true,
+          snap: true,
+          title: const Text('Shop'),
+          actions: [
+            IconButton(
+              tooltip: 'Cart (${provider.cartItemCount} items)',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const CartScreen()),
+                );
+              },
+              icon: Badge(
+                isLabelVisible: provider.cartItemCount > 0,
+                label: Text('${provider.cartItemCount}'),
+                child: const Icon(Icons.shopping_cart_outlined),
               ),
-              ...provider.categories.map(
-                (category) => DropdownMenuItem(
-                  value: category,
-                  child: Text(category),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              controller: _searchController,
+              onChanged: provider.setSearchQuery,
+              decoration: InputDecoration(
+                hintText: 'Search products',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          provider.setSearchQuery('');
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                filled: true,
+                fillColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
                 ),
               ),
-            ],
-            onChanged: (category) {
-              provider.setSelectedCategory(
-                category == null || category.isEmpty ? null : category,
-              );
-            },
+            ),
           ),
         ),
-        Expanded(
-          child: products.isEmpty
-              ? const Center(
-                  child: Text('No products match your search and category.'),
-                )
-              : RefreshIndicator(
-                  onRefresh: provider.fetchProducts,
-                  child: GridView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
-                    itemCount: products.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.72,
-                    ),
-                    itemBuilder: (context, index) {
-                      final product = products[index];
-                      return ProductCard(
-                        product: product,
-                        onAddToCart: () => provider.addToCart(product),
-                      );
-                    },
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: const Text('All'),
+                    selected: provider.selectedCategory == null,
+                    onSelected: (_) => provider.setSelectedCategory(null),
                   ),
                 ),
+                ...provider.categories.map(
+                  (category) => Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(_formatCategory(category)),
+                      selected: provider.selectedCategory == category,
+                      onSelected: (_) => provider.setSelectedCategory(category),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    provider.selectedCategory == null
+                        ? 'All products'
+                        : _formatCategory(provider.selectedCategory!),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${products.length} items',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (products.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.search_off_rounded,
+                      size: 52,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'No products match your search',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.crossAxisExtent;
+                final columns = width >= 1000
+                    ? 4
+                    : width >= 700
+                    ? 3
+                    : 2;
+                final cardWidth =
+                    (width - 16 * 2 - (columns - 1) * 12) / columns;
+
+                return SliverGrid(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = products[index];
+                    return ProductCard(
+                      product: product,
+                      quantityInCart: provider.quantityInCart(product.id),
+                      onAddToCart: () => provider.addToCart(product),
+                      onDecreaseQuantity: () =>
+                          provider.decreaseCartQuantity(product.id),
+                    );
+                  }, childCount: products.length),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: cardWidth / (cardWidth * 1.48),
+                  ),
+                );
+              },
+            ),
+          ),
       ],
     );
+  }
+
+  String _formatCategory(String category) {
+    if (category.isEmpty) return category;
+    return category
+        .split(RegExp(r'[\s_-]+'))
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
   }
 }
