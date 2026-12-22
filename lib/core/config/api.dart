@@ -1,13 +1,12 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  static const fakeStoreBaseUrl = 'https://fakestoreapi.com';
   static const dummyJsonBaseUrl = 'https://dummyjson.com';
   static const geocodingBaseUrl =
       'https://geocoding-api.open-meteo.com';
   static const openMeteoBaseUrl = 'https://api.open-meteo.com';
 
-  static const fakeStoreProducts = '$fakeStoreBaseUrl/products';
+  static const fakeStoreProducts = 'https://fakestoreapi.com/products';
 
   static const dummyJsonProducts = '$dummyJsonBaseUrl/products';
   static const dummyJsonProductSearch =

@@ -33,9 +33,8 @@ class ProductSearchService {
 
       return productsJson
           .map(
-            (productJson) => SearchProduct.fromJson(
-              productJson as Map<String, dynamic>,
-            ),
+            (productJson) =>
+                SearchProduct.fromJson(productJson as Map<String, dynamic>),
           )
           .toList();
     } finally {

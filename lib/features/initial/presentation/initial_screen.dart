@@ -181,16 +181,16 @@ class InitialScreen extends StatelessWidget {
       color: Color(0xFF6750A4),
     ),
     (
-      title: 'Smart Search',
-      subtitle: 'Find products fast',
-      icon: Icons.manage_search_rounded,
-      color: Color(0xFF2563EB),
-    ),
-    (
       title: 'Infinite Scroll',
       subtitle: 'Discover as you scroll',
       icon: Icons.auto_awesome_mosaic_outlined,
       color: Color(0xFF0891B2),
+    ),
+    (
+      title: 'Debounce search',
+      subtitle: 'search',
+      icon: Icons.search,
+      color: Color(0xFFAC7849),
     ),
     (
       title: 'Weather',
@@ -218,10 +218,10 @@ class InitialScreen extends StatelessWidget {
         _open(context, const ProductScreen());
         break;
       case 1:
-        _open(context, const ProductSearchScreen());
+        _open(context, const InfiniteScrollScreen());
         break;
       case 2:
-        _open(context, const InfiniteScrollScreen());
+        _open(context, const ProductSearchScreen());
         break;
       case 3:
         _open(context, const WeatherAppScreen());

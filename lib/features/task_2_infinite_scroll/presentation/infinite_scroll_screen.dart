@@ -52,16 +52,17 @@ class _InfiniteScrollContentState extends State<_InfiniteScrollContent> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<InfiniteScrollProductProvider>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Infinite Scroll')),
-      body: _buildBody(provider),
+      backgroundColor: colorScheme.surface,
+      body: SafeArea(child: _buildBody(provider)),
     );
   }
 
   Widget _buildBody(InfiniteScrollProductProvider provider) {
     if (provider.products.isEmpty && provider.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const _FirstPageLoading();
     }
 
     if (provider.products.isEmpty && provider.errorMessage != null) {
@@ -77,48 +78,157 @@ class _InfiniteScrollContentState extends State<_InfiniteScrollContent> {
 
     return RefreshIndicator(
       onRefresh: provider.refresh,
-      child: ListView.builder(
+      child: CustomScrollView(
         controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(12),
-        itemCount: provider.products.length + 1,
-        itemBuilder: (context, index) {
-          if (index < provider.products.length) {
-            return _ProductTile(product: provider.products[index]);
-          }
-
-          if (provider.errorMessage != null) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            title: const Text('Discover'),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Container(
+                    constraints: const BoxConstraints(minHeight: 136),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF0891B2), Color(0xFF2563EB)],
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Infinite collection',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.82,
+                                      ),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Keep scrolling to\ndiscover more',
+                                style: Theme.of(context).textTheme.headlineSmall
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                      height: 1.12,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (constraints.maxWidth > 420)
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.auto_awesome_mosaic_rounded,
+                              color: Colors.white,
+                              size: 34,
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              child: Row(
                 children: [
-                  Text(provider.errorMessage!, textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: provider.retry,
-                    child: const Text('Retry'),
+                  Expanded(
+                    child: Text(
+                      'Popular products',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(
+                  //     horizontal: 10,
+                  //     vertical: 6,
+                  //   ),
+                  //   decoration: BoxDecoration(
+                  //     color: Theme.of(
+                  //       context,
+                  //     ).colorScheme.surfaceContainerHighest,
+                  //     borderRadius: BorderRadius.circular(20),
+                  //   ),
+                  //   child: Text(
+                  //     '${provider.products.length} loaded',
+                  //     style: Theme.of(context).textTheme.labelMedium,
+                  //   ),
+                  // ),
                 ],
               ),
-            );
-          }
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.crossAxisExtent;
+                final columns = width >= 1000
+                    ? 3
+                    : width >= 700
+                    ? 2
+                    : 1;
 
-          if (provider.isLoading) {
-            return const Padding(
-              padding: EdgeInsets.all(20),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
+                if (columns == 1) {
+                  return SliverList.separated(
+                    itemCount: provider.products.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) =>
+                        _ProductTile(product: provider.products[index]),
+                  );
+                }
 
-          if (!provider.hasMore) {
-            return const Padding(
-              padding: EdgeInsets.all(20),
-              child: Center(child: Text('You have reached the end.')),
-            );
-          }
-
-          return const SizedBox.shrink();
-        },
+                return SliverGrid(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) =>
+                        _ProductTile(product: provider.products[index]),
+                    childCount: provider.products.length,
+                  ),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 1.45,
+                  ),
+                );
+              },
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: _LoadMoreStatus(provider: provider, onRetry: provider.retry),
+          ),
+        ],
       ),
     );
   }
@@ -132,16 +242,53 @@ class _FirstPageError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Try again')),
-          ],
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  color: colorScheme.errorContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.cloud_off_outlined,
+                  size: 44,
+                  color: colorScheme.onErrorContainer,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Could not load products',
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Try again'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -155,37 +302,173 @@ class _ProductTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: SizedBox(
-          width: 72,
-          height: 72,
-          child: Image.network(
-            product.thumbnail,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.image_not_supported_outlined),
-          ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              padding: const EdgeInsets.all(8),
+              child: Image.network(
+                product.thumbnail,
+                fit: BoxFit.contain,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) => const Center(
+                  child: Icon(Icons.image_not_supported_outlined, size: 36),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 92,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _formatCategory(product.category),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      product.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        height: 1.25,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '\$${product.price.toStringAsFixed(2)}',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-        title: Text(
-          product.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            '${product.category}  •  \$${product.price.toStringAsFixed(2)}\n'
-            '${product.description}',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        isThreeLine: true,
       ),
     );
+  }
+
+  String _formatCategory(String category) {
+    if (category.isEmpty) return category;
+    return category
+        .split(RegExp(r'[\s_-]+'))
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
+  }
+}
+
+class _FirstPageLoading extends StatelessWidget {
+  const _FirstPageLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text('Loading products'),
+        ],
+      ),
+    );
+  }
+}
+
+class _LoadMoreStatus extends StatelessWidget {
+  const _LoadMoreStatus({required this.provider, required this.onRetry});
+
+  final InfiniteScrollProductProvider provider;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (provider.errorMessage != null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          children: [
+            Text(provider.errorMessage!, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (provider.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(strokeWidth: 2),
+              SizedBox(height: 10),
+              Text('Loading more'),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (!provider.hasMore) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.check_circle_outline_rounded, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              'You have reached the end',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return const SizedBox(height: 24);
   }
 }
