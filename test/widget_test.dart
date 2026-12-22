@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:productcart/features/products/data/models/product.dart';
-import 'package:productcart/features/products/data/services/product_service.dart';
-import 'package:productcart/features/products/presentation/product_screen.dart';
-import 'package:productcart/features/products/presentation/providers/product_provider.dart';
+import 'package:productcart/features/task_1_products/data/models/product.dart';
+import 'package:productcart/features/task_1_products/data/services/product_service.dart';
+import 'package:productcart/features/task_1_products/presentation/product_screen.dart';
+import 'package:productcart/features/task_1_products/presentation/providers/product_provider.dart';
 import 'package:provider/provider.dart';
 
 class FakeProductService extends ProductService {

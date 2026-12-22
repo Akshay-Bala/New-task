@@ -1,88 +1,270 @@
 import 'package:flutter/material.dart';
-import 'package:productcart/features/products/presentation/cart_screen.dart';
-import 'package:productcart/features/products/presentation/product_screen.dart';
+import 'package:productcart/features/task_1_products/presentation/cart_screen.dart';
+import 'package:productcart/features/task_1_products/presentation/product_screen.dart';
 import 'package:productcart/features/task_2_infinite_scroll/presentation/infinite_scroll_screen.dart';
+import 'package:productcart/features/task_3_debounced_search/presentation/product_search_screen.dart';
 import 'package:productcart/features/task_4_weather_app/presentation/weather_app_screen.dart';
 import 'package:productcart/features/task_5_authentication/presentation/providers/auth_provider.dart';
+import 'package:productcart/features/task_1_products/presentation/providers/product_provider.dart';
 import 'package:provider/provider.dart';
 
 class InitialScreen extends StatelessWidget {
   const InitialScreen({super.key});
 
-  static const _options = [
-    (title: 'Products Catalogue', icon: Icons.shopping_bag_outlined),
-    (title: 'Infinite Scroll', icon: Icons.all_inclusive),
-    (title: 'Weather', icon: Icons.cloud_outlined),
-    (title: 'Categories', icon: Icons.category_outlined),
-    (title: 'Cart', icon: Icons.shopping_cart_outlined),
-    (title: 'Favorites', icon: Icons.favorite_border),
-    (title: 'Profile', icon: Icons.person_outline),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final authProvider = context.watch<AuthProvider>();
+    final productProvider = context.watch<ProductProvider>();
+    final user = authProvider.user;
+    final displayName = user?.fullName.isNotEmpty == true
+        ? user!.fullName
+        : 'User';
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(''),
-      ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: _options.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 1.2,
-        ),
-        itemBuilder: (context, index) {
-          final option = _options[index];
-          final isProductsOption = index == 0;
-          final isInfiniteScrollOption = index == 1;
-          final isWeatherOption = index == 2;
-          final isCartOption = index == 4;
-          return Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap:
-                  isProductsOption ||
-                      isInfiniteScrollOption ||
-                      isWeatherOption ||
-                      isCartOption
-                  ? () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) {
-                            if (isProductsOption) {
-                              return const ProductScreen();
-                            }
-                            if (isInfiniteScrollOption) {
-                              return const InfiniteScrollScreen();
-                            }
-                            if (isWeatherOption) {
-                              return const WeatherAppScreen();
-                            }
-                            return const CartScreen();
-                          },
+      backgroundColor: colorScheme.surface,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 1000
+                ? 4
+                : constraints.maxWidth >= 700
+                ? 3
+                : 2;
+
+            return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1120),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Welcome back',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(fontWeight: FontWeight.w800),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            IconButton(
+                              tooltip:
+                                  'Cart (${productProvider.cartItemCount} items)',
+                              onPressed: () =>
+                                  _open(context, const CartScreen()),
+                              style: IconButton.styleFrom(
+                                backgroundColor:
+                                    colorScheme.surfaceContainerHighest,
+                              ),
+                              icon: Badge(
+                                isLabelVisible:
+                                    productProvider.cartItemCount > 0,
+                                label: Text('${productProvider.cartItemCount}'),
+                                child: const Icon(Icons.shopping_cart_outlined),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            CircleAvatar(
+                              radius: 22,
+                              backgroundColor: colorScheme.primaryContainer,
+                              child: Text(
+                                _initials(displayName),
+                                style: TextStyle(
+                                  color: colorScheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      );
-                    }
-                  : null,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(option.icon, size: 36),
-                  const SizedBox(height: 12),
-                  Text(
-                    option.title,
-                    style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
                   ),
-                ],
-              ),
-            ),
-          );
-        },
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  sliver: SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1120),
+                        child: _HeroCard(
+                          onExplore: () =>
+                              _open(context, const ProductScreen()),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1120),
+                        child: Row(
+                          children: [
+                            Text(
+                              'Explore',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${_dashboardItems.length} services',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                  sliver: SliverGrid(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = _dashboardItems[index];
+                      return _DashboardCard(
+                        item: item,
+                        onTap: () => _handleNavigation(context, index),
+                      );
+                    }, childCount: _dashboardItems.length),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: constraints.maxWidth >= 700
+                          ? 1.35
+                          : 1.05,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
+  }
+
+  static const _dashboardItems = [
+    (
+      title: 'Catalogue',
+      subtitle: 'Browse products',
+      icon: Icons.grid_view_rounded,
+      color: Color(0xFF6750A4),
+    ),
+    (
+      title: 'Smart Search',
+      subtitle: 'Find products fast',
+      icon: Icons.manage_search_rounded,
+      color: Color(0xFF2563EB),
+    ),
+    (
+      title: 'Infinite Scroll',
+      subtitle: 'Discover as you scroll',
+      icon: Icons.auto_awesome_mosaic_outlined,
+      color: Color(0xFF0891B2),
+    ),
+    (
+      title: 'Weather',
+      subtitle: 'Forecast and live conditions',
+      icon: Icons.cloud_rounded,
+      color: Color(0xFFEA580C),
+    ),
+    (
+      title: 'My Cart',
+      subtitle: 'Review selected items',
+      icon: Icons.shopping_bag_outlined,
+      color: Color(0xFF059669),
+    ),
+    (
+      title: 'Account',
+      subtitle: 'Manage your session',
+      icon: Icons.person_outline_rounded,
+      color: Color(0xFFDB2777),
+    ),
+  ];
+
+  void _handleNavigation(BuildContext context, int index) {
+    switch (index) {
+      case 0:
+        _open(context, const ProductScreen());
+        break;
+      case 1:
+        _open(context, const ProductSearchScreen());
+        break;
+      case 2:
+        _open(context, const InfiniteScrollScreen());
+        break;
+      case 3:
+        _open(context, const WeatherAppScreen());
+        break;
+      case 4:
+        _open(context, const CartScreen());
+        break;
+      case 5:
+        _showAccountActions(context);
+        break;
+    }
+  }
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  void _showAccountActions(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ListTile(
+            leading: const Icon(Icons.logout_rounded),
+            title: const Text('Sign out'),
+            subtitle: const Text('End this session securely'),
+            onTap: () async {
+              Navigator.of(sheetContext).pop();
+              await logout(context);
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  String _initials(String name) {
+    final words = name.trim().split(RegExp(r'\s+'));
+    if (words.isEmpty) return 'U';
+    if (words.length == 1) return words.first.substring(0, 1).toUpperCase();
+    return '${words.first.substring(0, 1)}${words.last.substring(0, 1)}'
+        .toUpperCase();
   }
 
   Future<void> logout(BuildContext context) async {
@@ -99,5 +281,149 @@ class InitialScreen extends StatelessWidget {
         SnackBar(content: Text(error ?? 'Could not log out securely.')),
       );
     }
+  }
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.onExplore});
+
+  final VoidCallback onExplore;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 180),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF4F46E5).withValues(alpha: 0.22),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Shop smarter',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.82),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Discover products\nbuilt for every day',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    height: 1.12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: onExplore,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF4F46E5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
+                  ),
+                  child: const Text('Explore catalogue'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.shopping_bag_rounded,
+              color: Colors.white,
+              size: 38,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashboardCard extends StatelessWidget {
+  const _DashboardCard({required this.item, required this.onTap});
+
+  final ({String title, String subtitle, IconData icon, Color color}) item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: item.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(item.icon, color: item.color, size: 25),
+              ),
+              const Spacer(),
+              Text(
+                item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                item.subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
